@@ -6,14 +6,14 @@ import About from '../components/About';
 import Products from '../components/Products';
 import Contact from '../components/Contact';
 import Footer from '../components/Footer';
-import connectDB from '../lib/mongodb';
-import Product from '../lib/models/Product';
+import { getProducts } from '../lib/getProducts';
+import { SITE_URL, absolute, productHref } from '../lib/site';
 
 export default function Home({ products }) {
-  const siteUrl = 'https://www.babygiftsalbania.al';
+  const siteUrl = SITE_URL;
   const siteName = 'Baby Gifts Albania';
   const description =
-    'Dhurata të personalizuara dhe luksoze për bebë të sapolindur. Shporta dhe kutia dhuratë artizanale për vajza dhe djem. Kids body, çorape, furça, arushe teddy dhe shumë më tepër. Porosit tani – Tiranë. Tel: +355 69 288 1903';
+    'Dhurata për bebe të personalizuara me emër: shporta dhe kuti të punuara me dorë për vajza dhe djem. Dorëzim në Tiranë brenda 48 orëve. Porosit në WhatsApp.';
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -76,7 +76,8 @@ export default function Home({ products }) {
             '@type': 'Product',
             name: p.name,
             description: p.description,
-            image: p.mainImage || p.images?.[0] || '',
+            url: absolute(productHref(p)),
+            image: absolute(p.mainImage || p.images?.[0] || '/images/og-image.jpg'),
             offers: {
               '@type': 'Offer',
               price: p.price,
@@ -95,17 +96,16 @@ export default function Home({ products }) {
     <>
       <Head>
         {/* ── Primary Meta ── */}
-        <title>Baby Gifts Albania | Dhurata Luksoze për Bebë – Shporta & Kutia Dhuratë | Tiranë</title>
+        <title>Dhurata për Bebe në Tiranë | Shporta me Emër – Baby Gifts</title>
         <meta name="description" content={description} />
-        <meta name="keywords" content="baby gifts, dhurata bebë, shporta dhuratë, femije, bebe, dhurata, shporta, kids body, socks, brushes, teddy bears, arushe teddy, çorape, furça, dhurata për femije, baby shower, welcome baby, tiranë, albania, shqipëri, personalizim, artizanal dhurata bebe, dhurata bebe, dhurata për bebë, dhurata per bebe, dhurata femije, dhurata për fëmijë, dhurata per femije, rroba bebe, rroba për bebë, rroba per bebe, shporte dhurate, shportë dhuratë, shporte per bebe, kids body, body bebe, çorape bebe, corape bebe, furça bebe, furca bebe, arushe teddy, lodra bebe, baby gifts, baby shower, welcome baby, dhurata shqiperi, dhurata tirane, dhurata albania, beba, bebja, i sapolindur, sapolindur, dhurata per nene te reja, dhurata personalizuara, set dhurate bebe, kuti dhurate bebe" />
         <meta name="author" content="Baby Gifts Albania" />
         <meta name="robots" content="index, follow" />
         <meta name="language" content="Albanian" />
-        <link rel="canonical" href={siteUrl} />
+        <link rel="canonical" href={absolute('/')} />
 
         {/* ── Open Graph / Facebook ── */}
         <meta property="og:type" content="website" />
-        <meta property="og:url" content={siteUrl} />
+        <meta property="og:url" content={absolute('/')} />
         <meta property="og:site_name" content={siteName} />
         <meta property="og:title" content="Baby Gifts Albania | Dhurata Luksoze për Bebë – Tiranë" />
         <meta property="og:description" content={description} />
@@ -155,18 +155,7 @@ export default function Home({ products }) {
 // getServerSideProps — thirr MongoDB direkt, jo lib/products.js (fs)
 export async function getServerSideProps() {
   try {
-    await connectDB();
-    const raw = await Product.find({}).sort({ createdAt: -1 }).lean();
-    const products = raw.map(p => {
-      const { _id, createdAt, updatedAt, __v, ...rest } = p;
-      return {
-        ...rest,
-        id: _id.toString(),
-        createdAt: createdAt?.toISOString() || null,
-        updatedAt: updatedAt?.toISOString() || null,
-      };
-    });
-    return { props: { products } };
+    return { props: { products: await getProducts() } };
   } catch (err) {
     console.error('Gabim në ngarkimin e produkteve:', err);
     return { props: { products: [] } };

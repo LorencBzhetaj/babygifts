@@ -1,42 +1,26 @@
+import { categories } from '../lib/categories';
+import { getProducts } from '../lib/getProducts';
+import { absolute, productHref } from '../lib/site';
+
 export default function Sitemap() {
   return null;
 }
 
 export async function getServerSideProps({ res }) {
-  const baseUrl = 'https://www.dhurataperbebe.com';
-  const today = new Date().toISOString().split('T')[0];
-
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${baseUrl}</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${baseUrl}/#products</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>${baseUrl}/#about</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>${baseUrl}/#contact</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-</urlset>`;
-
+  let products = [];
+  try {
+    products = await getProducts();
+  } catch (err) {
+    console.error('Sitemap pa produkte:', err);
+  }
+  const urls = [
+    { loc: absolute('/') },
+    ...categories.map((c) => ({ loc: absolute(`/${c.slug}`) })),
+    ...products.map((p) => ({ loc: absolute(productHref(p)), lastmod: p.updatedAt?.slice(0, 10) })),
+  ];
+  const body = urls.map((u) => `  <url><loc>${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}</url>`).join('\n');
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-  res.write(sitemap);
+  res.write(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>`);
   res.end();
-
   return { props: {} };
 }

@@ -32,3 +32,8 @@
   .orderButton, .detailsButton { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .image img { transition: none; } }
+
+.product h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.categories { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 56px; }
+.categories a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 20px; border: 1px solid #c4a0a8; border-radius: 24px; color: #7a3d4e; font: 400 14px 'Jost', sans-serif; }
+.categories a:hover { background: #f5e8e8; }

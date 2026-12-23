@@ -27,14 +27,16 @@
 
 .links {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  max-width: 760px;
 }
 
 .links a {
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(255,255,255,0.35);
+  color: rgba(255,255,255,0.7);
   transition: color 0.2s;
 }
 

@@ -9,7 +9,7 @@ export default function App({ Component, pageProps }) {
 
   // Scroll to top kur ngarkohet/refreshohet faqja
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, []);
 
   // Scroll to top kur ndryshon route

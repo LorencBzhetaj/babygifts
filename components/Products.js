@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import ProductModal from './ProductModal';
 import styles from './Products.module.css';
+import { categories } from '../lib/categories';
+import { productHref } from '../lib/site';
 
 function catalogImage(product) {
   const original = product.mainImage || product.images?.[0] || '/images/hero-bg.jpg';
@@ -21,8 +24,8 @@ export default function Products({ products }) {
           {products.map(product => <article className={styles.product} key={product.id}>
             <button className={styles.productLink} onClick={() => setSelected(product)} aria-label={'Shiko detajet: ' + product.name}>
               <div className={styles.image}><Image src={catalogImage(product)} alt={product.name + ' - Baby Gifts Albania'} width={1000} height={1000} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" /></div>
-              <h3>{product.name}</h3>
-            </button>
+              </button>
+            <h3><Link href={productHref(product)}>{product.name}</Link></h3>
               <p className={styles.description}>{product.description?.substring(0, 100)}...</p>
               <p className={styles.price}>{String(product.price).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} <span>Lekë</span></p>
               <div className={styles.actions}>
@@ -31,6 +34,9 @@ export default function Products({ products }) {
               </div>
           </article>)}
         </div>
+        <nav className={styles.categories} aria-label="Kategoritë e dhuratave">
+          {categories.map(c => <Link key={c.slug} href={'/' + c.slug}>{c.nav}</Link>)}
+        </nav>
       </section>
 
     {selected && <ProductModal product={selected} onClose={() => setSelected(null)} />}
