@@ -3,6 +3,7 @@ import Head from 'next/head';
 import Script from 'next/script';
 import { useEffect } from 'react';
 import { useRouter } from 'next/router';
+import { trackContactClick } from '../lib/trackLead';
 
 export default function App({ Component, pageProps }) {
   const router = useRouter();
@@ -10,6 +11,12 @@ export default function App({ Component, pageProps }) {
   // Scroll to top kur ngarkohet/refreshohet faqja
   useEffect(() => {
     if (!window.location.hash) window.scrollTo(0, 0);
+  }, []);
+
+  // Numëro klikimet te WhatsApp, telefoni dhe Instagram (shih /admin/leads)
+  useEffect(() => {
+    document.addEventListener('click', trackContactClick, true);
+    return () => document.removeEventListener('click', trackContactClick, true);
   }, []);
 
   // Scroll to top kur ndryshon route

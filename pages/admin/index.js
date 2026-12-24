@@ -262,6 +262,9 @@ export default function AdminPanel() {
             >
               ➕ Produkt i Ri
             </button>
+            <a href="/admin/leads" className={styles.navItem}>
+              📈 Kontaktet
+            </a>
             <a href="/" target="_blank" className={styles.navItem}>
               🌐 Shiko Faqen
             </a>
