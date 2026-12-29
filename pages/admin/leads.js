@@ -117,7 +117,7 @@ export default function Leads({ site, days, total, before, since, perType, serie
 
         {failed > 0 && (
           <p className={styles.warning} role="status">
-            <b>⚠ {failed} {failed === 1 ? 'person plotësoi' : 'persona plotësuan'} formularin, por kërkesa nuk u dërgua.</b> Formularit i duhet konfigurimi i email-it.
+            <b>⚠ {failed} {failed === 1 ? 'person plotësoi' : 'persona plotësuan'} formularin, por kërkesa nuk u dërgua.</b> Kontrollo konfigurimin e formularit.
           </p>
         )}
 
